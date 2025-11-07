@@ -1,0 +1,128 @@
+import React, { useState } from "react";
+import "bootstrap/dist/css/bootstrap.min.css";
+
+export default function LoanEligibilityChecker() {
+  const [name, setName] = useState("");
+  const [age, setAge] = useState("");
+  const [salary, setSalary] = useState("");
+  const [existingEMI, setExistingEMI] = useState("");
+  const [loanAmt, setLoanAmt] = useState("");
+  const [result, setResult] = useState(null);
+  const [message, setMessage] = useState("");
+
+  const handleCheckEligibility = () => {
+    // Validation
+    if (!name || !age || !salary || !existingEMI || !loanAmt) {
+      setMessage("⚠️ Please fill all the fields.");
+      setResult(false);
+      return;
+    }
+
+    const ageNum = parseFloat(age);
+    const salNum = parseFloat(salary);
+    const existingNum = parseFloat(existingEMI);
+    const loanNum = parseFloat(loanAmt);
+
+    if (ageNum < 21 || ageNum > 60) {
+      setMessage("❌ Age must be between 21 and 60.");
+      setResult(false);
+      return;
+    }
+
+    if (loanNum > 10 * salNum) {
+      setMessage("❌ Requested loan amount exceeds 10× Monthly Salary limit.");
+      setResult(false);
+      return;
+    }
+
+    // Approximate proposed EMI as 10% of requested loan
+    const proposedEMI = loanNum * 0.1;
+    const dti = ((existingNum + proposedEMI) / salNum) * 100;
+
+    if (dti > 60) {
+      setMessage(`❌ DTI Ratio = ${dti.toFixed(2)}%. Should not exceed 60%.`);
+      setResult(false);
+    } else {
+      setMessage(`✅ Eligible! DTI Ratio = ${dti.toFixed(2)}%.`);
+      setResult(true);
+    }
+  };
+
+  return (
+    <div className="container mt-5 p-4 shadow-lg rounded bg-light">
+      <h2 className="text-center mb-4 text-primary">Loan Eligibility Checker</h2>
+
+      <div className="row mb-3">
+        <div className="col-md-6">
+          <label>Name:</label>
+          <input
+            type="text"
+            className="form-control"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Enter your name"
+          />
+        </div>
+        <div className="col-md-3">
+          <label>Age:</label>
+          <input
+            type="number"
+            className="form-control"
+            value={age}
+            onChange={(e) => setAge(e.target.value)}
+            placeholder="Age"
+          />
+        </div>
+        <div className="col-md-3">
+          <label>Monthly Salary (₹):</label>
+          <input
+            type="number"
+            className="form-control"
+            value={salary}
+            onChange={(e) => setSalary(e.target.value)}
+            placeholder="e.g. 50000"
+          />
+        </div>
+      </div>
+
+      <div className="row mb-3">
+        <div className="col-md-6">
+          <label>Existing EMI / Debts (₹):</label>
+          <input
+            type="number"
+            className="form-control"
+            value={existingEMI}
+            onChange={(e) => setExistingEMI(e.target.value)}
+            placeholder="e.g. 8000"
+          />
+        </div>
+        <div className="col-md-6">
+          <label>Loan Amount Requested (₹):</label>
+          <input
+            type="number"
+            className="form-control"
+            value={loanAmt}
+            onChange={(e) => setLoanAmt(e.target.value)}
+            placeholder="e.g. 300000"
+          />
+        </div>
+      </div>
+
+      <div className="text-center">
+        <button className="btn btn-primary" onClick={handleCheckEligibility}>
+          Check Loan Eligibility
+        </button>
+      </div>
+
+      {result !== null && (
+        <div
+          className={`mt-4 p-3 rounded text-center fw-bold ${
+            result ? "bg-success text-white" : "bg-danger text-white"
+          }`}
+        >
+          {message}
+        </div>
+      )}
+    </div>
+  );
+}
